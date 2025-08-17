@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# logtool
+
+import os
+import sys
+import argparse
+import time
+import re
+
+
+x = os.path.dirname(os.path.abspath(__file__))
+chdir = os.path.dirname(os.path.abspath(__file__))
+
+parser = argparse.ArgumentParser(description='Mazen')
+parser.add_argument("-f", "--file", help= "The name of file which you want to analyze it")
+parser.add_argument("-w","--whatis",action="store_true", help= "To know what is inside the file" )
+parser.add_argument("-t","--time",action="store_true", help="to know the time line of the file")
+parser.add_argument("-u","--user",action="store_true", help="to extract all the user")
+parser.add_argument("-os","--opreating",action="store_true", help="to know all of OS int he file")
+parser.add_argument("-ut","--uniqet",action="store_true", help="to search about uniqe time")
+parser.add_argument("-sl","--separate",action="store_true", help="to separate each month in the file to separated files")
+
+args = parser.parse_args()
+
+proj_dir = os.path.dirname(os.path.abspath(__file__))
+log_file = args.file
+
+
+if not log_file:
+    log_file = os.path.join(proj_dir, "log.txt")
+    print(f"No file provided. Generating log file: {log_file}")
+    os.system(f"journalctl > {log_file}")
+    with open(log_file, 'r') as file:  
+            lines = file.readlines()
+
+if args.file:
+    if not os.path.exists(args.file):
+        print("You have to input a valid file name")
+        sys.exit(1)
+    else:
+        print("The file is exist")
+        with open(args.file, 'r') as file:  
+            lines = file.readlines()
+
+
+print("⏳ Waiting 2 seconds before starting...")
+time.sleep(2)
+print("🚀 Starting process...")
+
+
+if args.whatis:
+    os.system(f"wc {args.file}")
+
+if args.time:
+  first_date = None
+  last_date = None
+
+  for line in lines:
+      if line.strip():
+            date_str = line.split()[:3]
+            if first_date is None:
+                first_date = date_str
+            last_date = date_str    
+            
+            
+  print(f"First date: {first_date}")
+  print(f"Last date: {last_date}")
+
+if args.user:
+    
+    users = set()
+    pattern = re.compile(r'^\w{3}\s+\d+\s+\d+:\d+:\d+\s+(\S+)')
+    for line in lines:
+        match = pattern.search(line)
+        if match:
+            users.add(match.group(1))
+    print(f"Users: {', '.join(users)}")
+            
+if args.opreating:
+    services = set()
+    pattern = re.compile(r'^\w{3}\s+\d+\s+\d+:\d+:\d+\s+\S+\s+(\S+)\[\d+\]:')
+    for line in lines:
+        match = pattern.search(line)
+        if match:
+            services.add(match.group(1))
+    
+    services_list = sorted(list(services))
+
+    n = 5 
+    for i in range(0, len(services_list), n):
+     print(", ".join(services_list[i:i+n]))
+
+if args.uniqet:
+    date_pattern = re.compile(r'^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+([0-9]{1,2})')
+
+    target_month = input("Enter month (e.g. Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec): ").strip().capitalize()
+    target_day = input("Enter day (e.g. 13): ").strip()
+
+    results = []
+
+    for line in lines:
+        if line.strip():
+            match = date_pattern.match(line)
+            if match:
+                month, day = match.groups()
+              
+                if month.lower() == target_month.lower() and day == target_day:
+                    results.append(line.strip())
+
+    if results:
+        print(f"\n Operations on {target_month} {target_day}:\n")
+        for r in results:
+            print(r)
+    else:
+        print(f" No operations found on {target_month} {target_day}")
+   
+if args.separate:
+    if not os.path.exists('separated_files'):
+        os.makedirs('separated_files')
+
+    month_pattern = re.compile(r'^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)')
+
+    months_data = {}
+
+    for line in lines:
+        match = month_pattern.match(line)
+        if match:
+            month = match.group(1)
+            if month not in months_data:
+                months_data[month] = []
+            months_data[month].append(line)
+
+   
+    for month, month_lines in months_data.items():
+        filename = f'separated_files/{month}.txt'
+        with open(filename, 'w') as f:
+            f.writelines(month_lines)
+        print(f" Created {filename}")

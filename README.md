@@ -35,8 +35,8 @@ sudo apt-get install -f
 ```
 ## The tool will be installed in /usr/local/bin/ and can be run directly from anywhere:
 ```
-logtool -f <file name> -<>
-logtool <If you do not generate a file, the tool will create the file itself by importing it from the system.> -<>
+logana -f <file name> -<>
+logana <If you do not generate a file, the tool will create the file itself by importing it from the system.> -<>
 ```
 
 
@@ -45,8 +45,8 @@ logtool_deb/
 ├── DEBIAN/
 │   └── control           # Package metadata
 └── usr/
-    └── local/
-        └── logtool       # Python script (tool)
+    └── bin/
+        └── logana       # Python script (tool)
 
 DEBIAN/control: Contains package information for .deb installation.
 usr/local/logtool: The main Python script. After installation, it can be executed system-wide.
@@ -55,42 +55,42 @@ usr/local/logtool: The main Python script. After installation, it can be execute
 
 ## 1- View file content info
 ```
-logtool -f <logfile> -w
+logana -f <logfile> -w
 ```
 Displays the number of lines, words, and characters in the log file (using wc).
 
 
 ## 2- Extract timeline
 ```
-logtool -f <logfile> -t
+logana -f <logfile> -t
 ```
 Shows the first and last date in the log file.
 
 
 ## 3- List users
 ```
-logtool -f <logfile> -u
+logana -f <logfile> -u
 ```
 Extracts all users present in the log entries.
 
 
 ## 4- List operating system services
 ```
-logtool -f <logfile> -os
+logana -f <logfile> -os
 ```
 Shows all services that started or ran in the system from the log file.
 
 
 ## 5- Unique dates
 ```
-logtool -f <logfile> -ut
+logana -f <logfile> -ut
 ```
 Lists all unique dates in the log file. Case-insensitive input is supported.
 
 
 ## 6- Separate logs by month/day
 ```
-logtool -f <logfile> -sl
+logana -f <logfile> -sl
 ```
 Splits log entries into separate files based on the month.
 
